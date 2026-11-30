@@ -1,7 +1,7 @@
 {
   "name": "exe-dev",
   "displayName": "exe.dev",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Manage your exe.dev VMs from Claude: list and create VMs and run commands on them through exe.dev's hosted MCP server, with a skill that teaches Claude the exe.dev CLI.",
   "author": {
     "name": "exe.dev",

@@ -18,10 +18,17 @@ Then sign in: open `/mcp` in Claude Code, pick **exe-dev**, and your browser ope
 
 ## What the plugin contains
 
-- **One MCP server**, `exe-dev`, at `https://exe.dev/mcp/claude`. It speaks the Model Context Protocol over Streamable HTTP and signs you in with OAuth in your browser. It exposes four tools: `get_cli_help`, `list_vms`, `create_vm`, and `run_vm_command`. Creating a VM is billed through your exe.dev account under your plan.
+- **One MCP server**, `exe-dev`, at `https://exe.dev/mcp/claude`. It speaks the Model Context Protocol over Streamable HTTP and signs you in with OAuth in your browser. It exposes four tools: `get_cli_help`, `list_vms`, `create_vm`, and `run_vm_command`.
 - **Two skills.** `exe-dev-mcp` tells Claude how to use those tools carefully, including asking before anything billable or destructive. `using-exe-dev` is exe.dev's [agent skill](https://exe.dev/docs/agent-skill): the CLI quick reference, first-time signup, and how to work on a VM directly over SSH.
 
-Nothing runs on your machine. The plugin has no hooks, scripts, local commands, or bundled code. The only network traffic it causes goes to exe.dev, and only through the MCP server above. What a tool can do is bounded by the exe.dev account you sign in with.
+## What the tools can do
+
+- `list_vms` and `get_cli_help` only read.
+- `create_vm` creates a VM on your exe.dev account, billed under your plan. It can start the VM from a named container image, run a setup script on its first boot, and send a first prompt to Shelley, the coding agent on the VM.
+- `run_vm_command` runs any shell command on a VM your account can access. It can change or delete data on that VM, and it can reach any network address the VM can reach, not only exe.dev.
+- The tools act as the exe.dev account you sign in with.
+
+The plugin has no hooks, scripts, or bundled code. In Claude Code, the `using-exe-dev` skill can have Claude run `ssh`, `scp`, and `tmux` on your machine. `ssh` and `scp` connect to exe.dev and to VMs at `<vm>.exe.xyz`. Through `ssh exe.dev`, Claude can create and delete VMs.
 
 ## Develop and test
 
