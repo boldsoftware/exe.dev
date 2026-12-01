@@ -1,0 +1,11 @@
+{
+  "name": "exe-dev",
+  "version": "0.1.0",
+  "description": "Manage your exe.dev VMs from Gemini CLI: list and create VMs and run commands on them through exe.dev's hosted MCP server, with a skill that teaches Gemini CLI the exe.dev CLI.",
+  "mcpServers": {
+    "exe-dev": {
+      "type": "http",
+      "url": "https://exe.dev/mcp/gemini"
+    }
+  }
+}
