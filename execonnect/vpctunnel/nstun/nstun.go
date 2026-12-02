@@ -206,11 +206,8 @@ func (n *Net) DialContextTCP(ctx context.Context, address netip.AddrPort) (net.C
 	return gonet.DialContextTCP(ctx, n.stack, fullAddress, protocol)
 }
 
-// ListenTCP listens for TCP connections on all configured local addresses.
-func (n *Net) ListenTCP(port uint16) (net.Listener, error) {
-	protocol := ipv6.ProtocolNumber
-	if n.hasIPv4 && !n.hasIPv6 {
-		protocol = ipv4.ProtocolNumber
-	}
-	return gonet.ListenTCP(n.stack, tcpip.FullAddress{NIC: nicID, Port: port}, protocol)
+// ListenTCP listens for TCP connections on one local address.
+func (n *Net) ListenTCP(address netip.AddrPort) (net.Listener, error) {
+	fullAddress, protocol := fullAddress(address)
+	return gonet.ListenTCP(n.stack, fullAddress, protocol)
 }

@@ -17,7 +17,7 @@ func TestNetTCPRoundTrip(t *testing.T) {
 	}
 	defer tunDevice.Close()
 
-	listener, err := network.ListenTCP(4700)
+	listener, err := network.ListenTCP(netip.AddrPortFrom(netip.MustParseAddr("fd65:7865::1"), 4700))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,5 +77,46 @@ func TestNetCloseIsIdempotent(t *testing.T) {
 func TestCreateRejectsInvalidMTU(t *testing.T) {
 	if _, _, err := Create(nil, 0); err == nil {
 		t.Fatal("expected error")
+	}
+}
+
+func TestListenTCPListensOnOneAddress(t *testing.T) {
+	first := netip.MustParseAddr("fd65:7865::1")
+	second := netip.MustParseAddr("fd65:7865::2")
+	tunDevice, network, err := Create([]netip.Addr{first, second}, 1280)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tunDevice.Close()
+
+	listener, err := network.ListenTCP(netip.AddrPortFrom(second, 4700))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	go func() {
+		for {
+			connection, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			connection.Close()
+		}
+	}()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	connection, err := network.DialContextTCP(ctx, netip.AddrPortFrom(second, 4700))
+	if err != nil {
+		t.Fatalf("dial the listening address: %v", err)
+	}
+	connection.Close()
+	connection, err = network.DialContextTCP(ctx, netip.AddrPortFrom(first, 4700))
+	if err == nil {
+		connection.Close()
+		t.Fatal("dial of the other local address succeeded")
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("dial of the other local address was not refused: %v", err)
 	}
 }

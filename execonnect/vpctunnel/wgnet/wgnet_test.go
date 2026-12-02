@@ -135,7 +135,7 @@ func TestTwoDevicesCarryTCP(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	listener, err := server.Net().ListenTCP(4700)
+	listener, err := server.Net().ListenTCP(netip.AddrPortFrom(serverIP, 4700))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,7 +237,7 @@ func configureTestPeers(t *testing.T, server, client *Device, serverKey, clientK
 
 func assertTestDeviceTCP(t *testing.T, client, server *Device, serverIP netip.Addr, payload string) {
 	t.Helper()
-	listener, err := server.Net().ListenTCP(4701)
+	listener, err := server.Net().ListenTCP(netip.AddrPortFrom(serverIP, 4701))
 	if err != nil {
 		t.Fatal(err)
 	}

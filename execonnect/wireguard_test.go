@@ -58,7 +58,7 @@ func TestWireGuardTunnelAppliesAssignment(t *testing.T) {
 
 func assertWireGuardTunnelTCP(t *testing.T, tunnel *WireGuardTunnel, server *wgnet.Device, payload string) {
 	t.Helper()
-	listener, err := server.Net().ListenTCP(4700)
+	listener, err := server.Net().ListenTCP(netip.AddrPortFrom(vpctunnel.ServerTunnelAddress(), 4700))
 	if err != nil {
 		t.Fatal(err)
 	}

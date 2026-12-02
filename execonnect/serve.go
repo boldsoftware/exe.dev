@@ -624,7 +624,7 @@ func runConnectorSession(
 		if err := wireGuardTunnel.HandleControlMessage(ctx, message); err != nil {
 			return err
 		}
-		if err := flowServer.SetNetwork(wireGuardTunnel.Net()); err != nil {
+		if err := flowServer.SetNetwork(wireGuardTunnel.Net(), wireGuardTunnel.Address()); err != nil {
 			return err
 		}
 		reportServeEvent(onEvent, ServeEvent{Kind: ServeTunnelConfigured})

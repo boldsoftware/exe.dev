@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net"
+	"net/netip"
 	"strings"
 	"sync"
 
@@ -46,8 +47,9 @@ func NewFlowServer(ctx context.Context, expectedExternalConnectionID string, dia
 	return server, nil
 }
 
-// SetNetwork moves the flow listener to network. Reapplying the same network is a no-op.
-func (server *FlowServer) SetNetwork(network *nstun.Net) error {
+// SetNetwork moves the flow listener to address on network, the connector's
+// tunnel address. Reapplying the same network is a no-op.
+func (server *FlowServer) SetNetwork(network *nstun.Net, address netip.Addr) error {
 	if network == nil {
 		return errors.New("nil flow network")
 	}
@@ -59,7 +61,7 @@ func (server *FlowServer) SetNetwork(network *nstun.Net) error {
 	if server.network == network {
 		return nil
 	}
-	listener, err := network.ListenTCP(vpctunnel.FlowPort())
+	listener, err := network.ListenTCP(netip.AddrPortFrom(address, vpctunnel.FlowPort()))
 	if err != nil {
 		return err
 	}

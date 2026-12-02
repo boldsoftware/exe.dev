@@ -140,6 +140,14 @@ func (tunnel *WireGuardTunnel) Net() *nstun.Net {
 	return tunnel.device.Net()
 }
 
+// Address returns the connector's assigned tunnel address, or the zero
+// address before the first assignment.
+func (tunnel *WireGuardTunnel) Address() netip.Addr {
+	tunnel.mu.RLock()
+	defer tunnel.mu.RUnlock()
+	return tunnel.connectorAddress
+}
+
 // Close closes the active WireGuard device.
 func (tunnel *WireGuardTunnel) Close() {
 	tunnel.mu.Lock()
