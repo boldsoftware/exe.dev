@@ -46,6 +46,10 @@ type Peer struct {
 	AllowedIPs []netip.Prefix
 	// PersistentKeepalive sends an authenticated packet at this interval. Zero disables it.
 	PersistentKeepalive time.Duration
+	// PresharedKey is mixed into every handshake with the peer, which keeps
+	// the session secret from an attacker who can break the handshake's key
+	// exchange. Both ends must hold the same key. Zero means none.
+	PresharedKey [32]byte
 }
 
 // Device is a running userspace WireGuard device and network.
@@ -137,7 +141,8 @@ func (d *Device) ListenPort() (uint16, error) {
 	return 0, errors.New("WireGuard listen port is unavailable")
 }
 
-// UpsertPeer adds a peer or replaces its endpoint and allowed IPs in place.
+// UpsertPeer adds a peer or replaces its endpoint, allowed IPs and preshared
+// key in place. A new preshared key takes effect at the next handshake.
 func (d *Device) UpsertPeer(config Peer) error {
 	if config.PublicKey.IsZero() {
 		return errors.New("public key must not be zero")
@@ -169,7 +174,7 @@ func (d *Device) UpsertPeer(config Peer) error {
 	}
 	publicKeyBytes := config.PublicKey.Raw32()
 	var allowedIPConfig strings.Builder
-	fmt.Fprintf(&allowedIPConfig, "public_key=%s\nreplace_allowed_ips=true\n", hex.EncodeToString(publicKeyBytes[:]))
+	fmt.Fprintf(&allowedIPConfig, "public_key=%s\npreshared_key=%s\nreplace_allowed_ips=true\n", hex.EncodeToString(publicKeyBytes[:]), hex.EncodeToString(config.PresharedKey[:]))
 	for _, prefix := range allowedIPs {
 		fmt.Fprintf(&allowedIPConfig, "allowed_ip=%s\n", prefix)
 	}

@@ -631,7 +631,13 @@ type WireGuardAssignment struct {
 	// peer_endpoint is the server's UDP host and port.
 	PeerEndpoint string `protobuf:"bytes,4,opt,name=peer_endpoint,json=peerEndpoint,proto3" json:"peer_endpoint,omitempty"`
 	// mtu is the tunnel MTU.
-	Mtu           uint32 `protobuf:"varint,5,opt,name=mtu,proto3" json:"mtu,omitempty"`
+	Mtu uint32 `protobuf:"varint,5,opt,name=mtu,proto3" json:"mtu,omitempty"`
+	// preshared_key is the 32-byte WireGuard preshared key mixed into every
+	// handshake with the server peer, so that recorded tunnel traffic stays
+	// secret from an attacker who can break the handshake's key exchange. Exed
+	// sets it only for connectors that advertise preshared-key support; empty
+	// means none. execonnect keeps it in memory only.
+	PresharedKey  []byte `protobuf:"bytes,6,opt,name=preshared_key,json=presharedKey,proto3" json:"preshared_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -701,6 +707,13 @@ func (x *WireGuardAssignment) GetMtu() uint32 {
 	return 0
 }
 
+func (x *WireGuardAssignment) GetPresharedKey() []byte {
+	if x != nil {
+		return x.PresharedKey
+	}
+	return nil
+}
+
 var File_exe_connect_v1_connect_proto protoreflect.FileDescriptor
 
 const file_exe_connect_v1_connect_proto_rawDesc = "" +
@@ -735,13 +748,14 @@ const file_exe_connect_v1_connect_proto_rawDesc = "" +
 	"\x14wireguard_assignment\x18\x01 \x01(\v2#.exe.connect.v1.WireGuardAssignmentH\x00R\x13wireguardAssignment\x12[\n" +
 	"\x15wireguard_rehandshake\x18\x02 \x01(\v2$.exe.connect.v1.WireGuardRehandshakeH\x00R\x14wireguardRehandshakeB\t\n" +
 	"\apayload\"\x16\n" +
-	"\x14WireGuardRehandshake\"\xe2\x01\n" +
+	"\x14WireGuardRehandshake\"\x87\x02\n" +
 	"\x13WireGuardAssignment\x128\n" +
 	"\x18connector_tunnel_address\x18\x01 \x01(\tR\x16connectorTunnelAddress\x122\n" +
 	"\x15server_tunnel_address\x18\x02 \x01(\tR\x13serverTunnelAddress\x12&\n" +
 	"\x0fpeer_public_key\x18\x03 \x01(\tR\rpeerPublicKey\x12#\n" +
 	"\rpeer_endpoint\x18\x04 \x01(\tR\fpeerEndpoint\x12\x10\n" +
-	"\x03mtu\x18\x05 \x01(\rR\x03mtu*\x89\x01\n" +
+	"\x03mtu\x18\x05 \x01(\rR\x03mtu\x12#\n" +
+	"\rpreshared_key\x18\x06 \x01(\fR\fpresharedKey*\x89\x01\n" +
 	"\x10EndpointProtocol\x12!\n" +
 	"\x1dENDPOINT_PROTOCOL_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15ENDPOINT_PROTOCOL_TCP\x10\x01\x12\x1a\n" +

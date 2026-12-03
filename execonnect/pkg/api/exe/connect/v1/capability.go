@@ -10,6 +10,9 @@ const (
 	// WireGuardRehandshakeCapabilityVersion adds the in-place re-handshake control event.
 	WireGuardRehandshakeCapabilityVersion uint32 = 2
 
+	// WireGuardPresharedKeyCapabilityVersion adds the WireGuard preshared key in the assignment.
+	WireGuardPresharedKeyCapabilityVersion uint32 = 3
+
 	// CurrentCapabilityVersion is the connector protocol capability advertised by this build.
-	CurrentCapabilityVersion uint32 = WireGuardRehandshakeCapabilityVersion
+	CurrentCapabilityVersion uint32 = WireGuardPresharedKeyCapabilityVersion
 )

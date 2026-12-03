@@ -56,6 +56,38 @@ func TestWireGuardTunnelAppliesAssignment(t *testing.T) {
 	assertWireGuardTunnelTCP(t, tunnel, replacement, "through replacement WireGuard peer")
 }
 
+func TestWireGuardTunnelUsesAssignedPresharedKey(t *testing.T) {
+	connectorKey := key.NewNode()
+	connectorAddress := netip.MustParseAddr("fd65:7865::102:304")
+	tunnel, err := NewWireGuardTunnel(connectorKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tunnel.Close()
+
+	serverKey := key.NewNode()
+	server := newWireGuardTestServer(t, serverKey, connectorKey.Public(), connectorAddress)
+	presharedKey := [32]byte{7}
+	if err := server.UpsertPeer(wgnet.Peer{
+		PublicKey:    connectorKey.Public(),
+		AllowedIPs:   []netip.Prefix{netip.PrefixFrom(connectorAddress, 128)},
+		PresharedKey: presharedKey,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	assignment := wireGuardTestAssignment(t, serverKey.Public(), server, connectorAddress)
+	assignment.PresharedKey = presharedKey[:]
+	if err := tunnel.ApplyAssignment(assignment); err != nil {
+		t.Fatal(err)
+	}
+	assertWireGuardTunnelTCP(t, tunnel, server, "through a preshared-key WireGuard peer")
+
+	assignment.PresharedKey = []byte("short")
+	if err := tunnel.ApplyAssignment(assignment); err == nil {
+		t.Fatal("assignment with a malformed preshared key succeeded")
+	}
+}
+
 func assertWireGuardTunnelTCP(t *testing.T, tunnel *WireGuardTunnel, server *wgnet.Device, payload string) {
 	t.Helper()
 	listener, err := server.Net().ListenTCP(netip.AddrPortFrom(vpctunnel.ServerTunnelAddress(), 4700))

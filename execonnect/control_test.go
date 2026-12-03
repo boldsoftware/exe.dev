@@ -101,9 +101,6 @@ func TestRunControlStreamAuthenticatesPublishesAndReplaysAfterReconnect(t *testi
 		if connectapi.WireGuardRehandshakeCapabilityVersion != 2 {
 			t.Fatalf("WireGuard re-handshake capability = %d, want 2", connectapi.WireGuardRehandshakeCapabilityVersion)
 		}
-		if connectapi.CurrentCapabilityVersion != connectapi.WireGuardRehandshakeCapabilityVersion {
-			t.Fatalf("current capability = %d, want WireGuard re-handshake capability %d", connectapi.CurrentCapabilityVersion, connectapi.WireGuardRehandshakeCapabilityVersion)
-		}
 		for _, hello := range service.hellos {
 			if hello.GetExternalConnectionID() != "ec_test" || hello.GetWireguardPublicKey() != "nodekey:connector" || hello.GetCapabilityVersion() != connectapi.CurrentCapabilityVersion || hello.GetBuildVersion() != BuildVersion() {
 				t.Fatalf("hello = %#v", hello)

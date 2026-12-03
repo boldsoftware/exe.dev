@@ -221,6 +221,69 @@ func TestForceHandshakeRecoversAfterResponderRestart(t *testing.T) {
 	assertTestDeviceTCP(t, client, replacement, serverIP, "after restart")
 }
 
+func TestPresharedKeyGatesHandshake(t *testing.T) {
+	serverIP := netip.MustParseAddr("fd65:7865::1")
+	clientIP := netip.MustParseAddr("fd65:7865:0:1::1")
+	serverKey := key.NewNode()
+	clientKey := key.NewNode()
+	server := newTestDeviceWithConfig(t, serverKey, serverIP)
+	client := newTestDeviceWithConfig(t, clientKey, clientIP)
+	serverPort, err := server.ListenPort()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := server.UpsertPeer(Peer{
+		PublicKey:    clientKey.Public(),
+		AllowedIPs:   []netip.Prefix{netip.PrefixFrom(clientIP, 128)},
+		PresharedKey: [32]byte{1},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	serverPeer := Peer{
+		PublicKey:  serverKey.Public(),
+		Endpoint:   net.JoinHostPort("127.0.0.1", fmt.Sprint(serverPort)),
+		AllowedIPs: []netip.Prefix{netip.PrefixFrom(serverIP, 128)},
+	}
+
+	// A peer that knows both static keys but not the preshared key gets no session.
+	if err := client.UpsertPeer(serverPeer); err != nil {
+		t.Fatal(err)
+	}
+	listener, err := server.Net().ListenTCP(netip.AddrPortFrom(serverIP, 4702))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	ctx, cancel := context.WithTimeout(t.Context(), 500*time.Millisecond)
+	defer cancel()
+	connection, err := client.Net().DialContextTCP(ctx, netip.AddrPortFrom(serverIP, 4702))
+	if err == nil {
+		connection.Close()
+		t.Fatal("dialed through the tunnel without the preshared key")
+	}
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("dial without the preshared key = %v, want a timeout", err)
+	}
+
+	serverPeer.PresharedKey = [32]byte{1}
+	if err := client.UpsertPeer(serverPeer); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.ForceHandshake(serverKey.Public()); err != nil {
+		t.Fatal(err)
+	}
+	assertTestDeviceTCP(t, client, server, serverIP, "with the preshared key")
+
+	// Clearing the key on one end stops new handshakes again.
+	serverPeer.PresharedKey = [32]byte{}
+	if err := client.UpsertPeer(serverPeer); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(wireGuardConfiguration(t, client), "preshared_key="+strings.Repeat("0", 64)) {
+		t.Fatal("upsert without a preshared key kept the previous one")
+	}
+}
+
 func configureTestPeers(t *testing.T, server, client *Device, serverKey, clientKey key.NodePublic, serverIP, clientIP netip.Addr, serverPort uint16) {
 	t.Helper()
 	if err := server.UpsertPeer(Peer{PublicKey: clientKey, AllowedIPs: []netip.Prefix{netip.PrefixFrom(clientIP, 128)}}); err != nil {

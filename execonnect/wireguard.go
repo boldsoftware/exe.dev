@@ -37,6 +37,7 @@ type wireGuardAssignment struct {
 	peerPublicKey    key.NodePublic
 	peerEndpoint     string
 	mtu              int
+	presharedKey     [32]byte
 }
 
 // NewWireGuardTunnel creates an unassigned tunnel using privateKey.
@@ -76,6 +77,7 @@ func (tunnel *WireGuardTunnel) ApplyAssignment(message *connectapi.WireGuardAssi
 		Endpoint:            assignment.peerEndpoint,
 		AllowedIPs:          []netip.Prefix{netip.PrefixFrom(assignment.serverAddress, 128)},
 		PersistentKeepalive: wireGuardPersistentKeepalive,
+		PresharedKey:        assignment.presharedKey,
 	}
 	if tunnel.device != nil && tunnel.connectorAddress == assignment.connectorAddress && tunnel.mtu == assignment.mtu {
 		restoredPeer := tunnel.peerPublicKey == assignment.peerPublicKey
@@ -192,7 +194,15 @@ func parseWireGuardAssignment(message *connectapi.WireGuardAssignment) (wireGuar
 	if message.GetMtu() != uint32(vpctunnel.TunnelMTU()) {
 		return wireGuardAssignment{}, errors.New("invalid WireGuard MTU")
 	}
+	var presharedKey [32]byte
+	if encoded := message.GetPresharedKey(); len(encoded) != 0 {
+		if len(encoded) != len(presharedKey) {
+			return wireGuardAssignment{}, errors.New("invalid WireGuard preshared key")
+		}
+		copy(presharedKey[:], encoded)
+	}
 	return wireGuardAssignment{
+		presharedKey:     presharedKey,
 		connectorAddress: connectorAddress,
 		serverAddress:    serverAddress,
 		peerPublicKey:    peerPublicKey,

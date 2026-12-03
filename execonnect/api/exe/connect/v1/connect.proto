@@ -152,4 +152,11 @@ message WireGuardAssignment {
 
   // mtu is the tunnel MTU.
   uint32 mtu = 5;
+
+  // preshared_key is the 32-byte WireGuard preshared key mixed into every
+  // handshake with the server peer, so that recorded tunnel traffic stays
+  // secret from an attacker who can break the handshake's key exchange. Exed
+  // sets it only for connectors that advertise preshared-key support; empty
+  // means none. execonnect keeps it in memory only.
+  bytes preshared_key = 6;
 }
