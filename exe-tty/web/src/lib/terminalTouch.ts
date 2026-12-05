@@ -124,7 +124,7 @@ export function attachTerminalTouch(host: HTMLElement, opts: TerminalTouchOption
     startX = live[0].clientX;
     startY = live[0].clientY;
     lastY = startY;
-    startAt = now();
+    startAt = eventTime(ev);
   };
 
   const onMove = (ev: Event) => {
@@ -191,7 +191,7 @@ export function attachTerminalTouch(host: HTMLElement, opts: TerminalTouchOption
       suppressMouseUntil = now() + SYNTHETIC_MOUSE_MS;
       return;
     }
-    if (now() - startAt > TAP_MAX_MS) {
+    if (eventTime(ev) - startAt > TAP_MAX_MS) {
       // Long press. Don't focus (that's a keyboard), and don't preventDefault —
       // iOS's own text-interaction menu ("Paste") is the point of a long press,
       // and it only appears if the default action runs. Stop propagation so the
@@ -272,6 +272,14 @@ function stop(ev: Event) {
 function liveTouches(ev: Event): { clientX: number; clientY: number }[] {
   const te = ev as TouchEvent;
   return te.touches ? Array.from(te.touches) : [];
+}
+
+// When the touch happened, for telling a tap from a long press. This is the
+// event's own time, not the time its handler runs: a busy page runs a
+// touchstart and a touchend handler late by different amounts (seconds apart,
+// for a 50ms tap, on a starved CPU), which made taps into long presses.
+function eventTime(ev: Event): number {
+  return ev.timeStamp > 0 ? ev.timeStamp : now();
 }
 
 function now(): number {

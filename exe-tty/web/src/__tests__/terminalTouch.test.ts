@@ -250,6 +250,24 @@ describe("attachTerminalTouch", () => {
     expect(end.defaultPrevented).toBe(false);
   });
 
+  it("times a tap by its events, not by when their handlers ran", () => {
+    vi.useFakeTimers();
+    const { host, focus } = harness();
+    // A busy page runs the handlers late: the finger was down for 50ms, but
+    // the two handlers run more than TAP_MAX_MS apart.
+    const start = new Event("touchstart", { bubbles: true, cancelable: true });
+    const end = new Event("touchend", { bubbles: true, cancelable: true });
+    Object.defineProperty(start, "touches", { value: [{ clientX: 10, clientY: 100 }] });
+    Object.defineProperty(end, "touches", { value: [] });
+    Object.defineProperty(start, "timeStamp", { value: 1000 });
+    Object.defineProperty(end, "timeStamp", { value: 1050 });
+    host.dispatchEvent(start);
+    vi.advanceTimersByTime(TAP_MAX_MS + 50);
+    host.dispatchEvent(end);
+    expect(focus).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
   it("resets state on touchcancel", () => {
     const { host, focus } = harness();
     fire(host, "touchstart", [{ clientX: 10, clientY: 100 }]);
