@@ -80,6 +80,12 @@ tmux send-keys -t exe-signup '<email>' Enter
 - **`ssh exe.dev <command>`** — the exe.dev lobby. A REPL for VM lifecycle, sharing, and configuration. Does not support scp, sftp, or arbitrary shell commands.
 - **`ssh <vm>.exe.xyz`** — a direct connection to a VM. Full SSH: shell, scp, sftp, port forwarding, everything.
 
+**Quoting**: ssh joins its arguments with spaces and the lobby splits the line again, so your shell's quotes are gone by then. Quote the whole command, and a value with spaces again inside it:
+
+```
+ssh exe.dev 'new --name=my-vm --comment="my web app" --json'
+```
+
 ## Working in non-interactive and sandboxed environments
 
 Coding agents often run SSH in non-interactive shells or sandboxes. Common issues and workarounds:
