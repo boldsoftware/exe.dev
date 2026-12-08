@@ -1,4 +1,4 @@
-FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS build
+FROM golang:1.27.5-bookworm@sha256:e79d6c72d735d8597242a0b0d86b0dae30c83688517e4693316de69fef7b8e00 AS build
 # The digest prevents generator formatting from depending on when an agent
 # last resolved the version tag.
 
