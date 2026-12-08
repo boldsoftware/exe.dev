@@ -1,6 +1,6 @@
 module github.com/boldsoftware/exe.dev/completeinit
 
-go 1.27.4
+go 1.27.5
 
 require golang.org/x/tools v0.41.0
 
