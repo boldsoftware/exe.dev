@@ -32,6 +32,11 @@ func Embedded() bool { return len(embeddedBinary) > 0 }
 // Release is the tag of the embedded exe-scroll release, if known.
 func Release() string { return strings.TrimSpace(string(embeddedTag)) }
 
+// Binary returns the embedded exe-scroll executable for this platform, for
+// a caller that installs it as a file. It is empty when none is embedded.
+// The caller must not modify it.
+func Binary() []byte { return embeddedBinary }
+
 // ConfigureCommand arranges for a child process that runs Exec to reuse this
 // process's copy of exe-scroll where the platform supports it.
 func ConfigureCommand(cmd *exec.Cmd) error {
