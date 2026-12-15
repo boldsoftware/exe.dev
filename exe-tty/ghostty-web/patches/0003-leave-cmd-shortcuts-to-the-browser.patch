@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Shelley <shelley@exe.dev>
+Date: Tue, 15 Dec 2026 19:00:00 +0000
+Subject: [PATCH] fix: leave Cmd shortcuts to the browser
+
+InputHandler encoded every Cmd (Meta) key combination except Cmd+C and
+Cmd+V for the program, and canceled it. In a browser that sent Cmd+L
+and Cmd+R to the shell as a bare "l" and "r" instead of focusing the
+address bar and reloading. Leave them to the browser, as xterm.js does.
+---
+ lib/input-handler.ts | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/lib/input-handler.ts b/lib/input-handler.ts
+index 83d6f3f..7bf4f7b 100644
+--- a/lib/input-handler.ts
++++ b/lib/input-handler.ts
+@@ -402,6 +402,11 @@ export class InputHandler {
+       return;
+     }
+ 
++    // Leave other Cmd shortcuts (Cmd+L, Cmd+R) to the browser, as xterm.js does.
++    if (event.metaKey) {
++      return;
++    }
++
+     // For printable characters without modifiers, send the character directly
+     // This handles: a-z, A-Z (with shift), 0-9, punctuation, etc.
+     if (this.isPrintableCharacter(event)) {
+-- 
+2.43.0
+
