@@ -6,11 +6,8 @@ exe.dev gives you Linux VMs with persistent disks, instant HTTPS, and built-in a
 
 ## Install
 
-Clone this repository and install the extension from its folder:
-
 ```
-git clone https://github.com/boldsoftware/exe.dev
-gemini extensions install ./exe.dev/exe-gemini-extension
+gemini extensions install https://github.com/boldsoftware/exe-gemini-extension
 ```
 
 Then sign in: start `gemini`, run `/mcp auth exe-dev`, and your browser opens to connect your exe.dev account. Ask Gemini CLI to "list my exe.dev VMs" to check it worked.
@@ -38,11 +35,11 @@ gemini extensions validate ./exe-gemini-extension
 gemini extensions link ./exe-gemini-extension
 ```
 
-The `using-exe-dev` skill is a copy of [`skill/SKILL.md`](https://github.com/boldsoftware/exe.dev/blob/main/skill/SKILL.md) in this repository, so people who use the extension and people who install the skill on its own read the same guidance. Change the original and copy it here; a check keeps the two identical.
+The `using-exe-dev` skill is a copy of [`skill/SKILL.md`](https://github.com/boldsoftware/exe.dev/blob/main/skill/SKILL.md) in `boldsoftware/exe.dev`, so people who use the extension and people who install the skill on its own read the same guidance. Change the original and copy it here; a check keeps the two identical.
 
 ## Releases
 
-Raise `version` in `gemini-extension.json` with every change you want users to receive. Users get it by running `git pull` in their clone and then `gemini extensions update exe-dev`, which installs the new copy only when `version` differs from the installed one.
+Gemini CLI treats the newest commit on the default branch of `boldsoftware/exe-gemini-extension` as the latest version of the extension. Users who installed it from the URL above get it with `gemini extensions update exe-dev`; the `version` in `gemini-extension.json` does not decide whether an update is available.
 
 ## Links
 
