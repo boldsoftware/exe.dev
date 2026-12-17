@@ -1,0 +1,17 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "exe-dev",
+  "displayName": "exe.dev",
+  "version": "0.1.0",
+  "description": "Manage exe.dev Linux VMs from Antigravity: list and create VMs, run commands through the hosted MCP server, and work on your VMs over SSH.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": ["List my exe.dev VMs", "Create a new exe.dev VM", "Show exe.dev CLI help for pools"],
+  "author": {
+    "name": "exe.dev",
+    "url": "https://exe.dev"
+  },
+  "homepage": "https://exe.dev/docs/mcp",
+  "repository": "https://github.com/boldsoftware/exe-gemini-extension",
+  "license": "MIT",
+  "keywords": ["exe.dev", "virtual machines", "cloud infrastructure", "ssh", "mcp"]
+}

@@ -4,6 +4,8 @@ The official [exe.dev](https://exe.dev) extension for Gemini CLI. It connects Ge
 
 exe.dev gives you Linux VMs with persistent disks, instant HTTPS, and built-in auth, managed entirely over SSH.
 
+The same folder is also the exe.dev plugin for [Google Antigravity](https://antigravity.google), with the same MCP tools and skills.
+
 ## Install
 
 ```
@@ -11,6 +13,16 @@ gemini extensions install https://github.com/boldsoftware/exe-gemini-extension
 ```
 
 Then sign in: start `gemini`, run `/mcp auth exe-dev`, and your browser opens to connect your exe.dev account. Ask Gemini CLI to "list my exe.dev VMs" to check it worked.
+
+## Install in Antigravity
+
+```
+agy plugin install https://github.com/boldsoftware/exe-gemini-extension
+```
+
+The plugin installs enabled. When Antigravity connects to the MCP server, it prompts you to sign in to your exe.dev account in your browser.
+
+Antigravity reads its own files: the manifest `.antigravity-plugin/plugin.json`, the logo `assets/logo.png`, and `mcp_config.json`, which points the `exe-dev` server at `https://exe.dev/mcp/antigravity`. It does not read `gemini-extension.json`, the Gemini CLI manifest. Both load the same `skills/` folder, so the rest of this page applies to Antigravity too, apart from the server URL.
 
 ## What the extension contains
 
@@ -35,11 +47,19 @@ gemini extensions validate ./exe-gemini-extension
 gemini extensions link ./exe-gemini-extension
 ```
 
+Validate the Antigravity plugin from the same place:
+
+```
+agy plugin validate ./exe-gemini-extension
+```
+
 The `using-exe-dev` skill is a copy of [`skill/SKILL.md`](https://github.com/boldsoftware/exe.dev/blob/main/skill/SKILL.md) in `boldsoftware/exe.dev`, so people who use the extension and people who install the skill on its own read the same guidance. Change the original and copy it here; a check keeps the two identical.
 
 ## Releases
 
 Gemini CLI treats the newest commit on the default branch of `boldsoftware/exe-gemini-extension` as the latest version of the extension. Users who installed it from the URL above get it with `gemini extensions update exe-dev`; the `version` in `gemini-extension.json` does not decide whether an update is available.
+
+For Antigravity users, raise `version` in `.antigravity-plugin/plugin.json` with every change you want them to receive; installed copies use it to detect updates.
 
 ## Links
 
