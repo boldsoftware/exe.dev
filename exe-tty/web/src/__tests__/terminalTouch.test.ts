@@ -17,6 +17,7 @@ type Pt = { clientX: number; clientY: number };
 // one as `changed`, which is what the browser does.
 function fire(el: HTMLElement, type: string, pts: Pt[], changed?: Pt[]): Event {
   const ev = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(ev, "timeStamp", { value: performance.now() });
   Object.defineProperty(ev, "touches", { value: type === "touchend" ? (pts ?? []) : pts });
   Object.defineProperty(ev, "changedTouches", { value: changed ?? pts });
   el.dispatchEvent(ev);
