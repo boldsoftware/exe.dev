@@ -142,7 +142,11 @@ func (d *Device) ListenPort() (uint16, error) {
 }
 
 // UpsertPeer adds a peer or replaces its endpoint, allowed IPs and preshared
-// key in place. A new preshared key takes effect at the next handshake.
+// key in place. A new preshared key takes effect at the next handshake. An
+// update that names no endpoint keeps the peer's current endpoint, whether
+// an earlier update named it or the device learned it from the peer's
+// packets, so that a peer behind NAT can still be reached after an update.
+// An update therefore cannot clear an endpoint.
 func (d *Device) UpsertPeer(config Peer) error {
 	if config.PublicKey.IsZero() {
 		return errors.New("public key must not be zero")
@@ -181,7 +185,9 @@ func (d *Device) UpsertPeer(config Peer) error {
 	if err := d.device.IpcSet(allowedIPConfig.String()); err != nil {
 		return fmt.Errorf("set allowed IPs: %w", err)
 	}
-	wireGuardPeer.SetEndpointFromPacket(endpoint)
+	if endpoint != nil {
+		wireGuardPeer.SetEndpointFromPacket(endpoint)
+	}
 	wireGuardPeer.Start()
 	if err := d.device.IpcSet(fmt.Sprintf(
 		"public_key=%s\npersistent_keepalive_interval=%d\n",

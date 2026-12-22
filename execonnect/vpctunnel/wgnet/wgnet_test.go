@@ -89,13 +89,14 @@ func TestUpsertAndRemovePeer(t *testing.T) {
 	}
 	if err := device.UpsertPeer(Peer{
 		PublicKey:  peerKey,
+		Endpoint:   "127.0.0.1:23456",
 		AllowedIPs: []netip.Prefix{netip.MustParsePrefix("fd65:7865:0:2::/64")},
 	}); err != nil {
 		t.Fatal(err)
 	}
 	configuration = wireGuardConfiguration(t, device)
-	if strings.Contains(configuration, "endpoint=127.0.0.1:12345") {
-		t.Fatalf("configuration retained old endpoint: %s", configuration)
+	if strings.Contains(configuration, "endpoint=127.0.0.1:12345") || !strings.Contains(configuration, "endpoint=127.0.0.1:23456") {
+		t.Fatalf("configuration did not replace the endpoint: %s", configuration)
 	}
 	if strings.Contains(configuration, "allowed_ip=fd65:7865:0:1::1/128") {
 		t.Fatalf("configuration retained old allowed IP: %s", configuration)
@@ -447,4 +448,63 @@ func TestParsePeerTransferBytesRejectsInvalidCounters(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A peer that called in from wherever it is can be called back after its
+// allowed IPs change: an update that names no endpoint keeps the one the
+// device learned from the peer's packets.
+func TestUpsertPeerWithoutEndpointKeepsTheLearnedOne(t *testing.T) {
+	serverIP := netip.MustParseAddr("fd65:7865::1")
+	clientIP := netip.MustParseAddr("fd65:7865:0:1::1")
+	serverKey, clientKey := key.NewNode(), key.NewNode()
+	server := newTestDeviceWithConfig(t, serverKey, serverIP)
+	client := newTestDeviceWithConfig(t, clientKey, clientIP)
+	serverPort, err := server.ListenPort()
+	if err != nil {
+		t.Fatal(err)
+	}
+	clientPeer := Peer{PublicKey: clientKey.Public(), AllowedIPs: []netip.Prefix{netip.PrefixFrom(clientIP, 128)}}
+	if err := server.UpsertPeer(clientPeer); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.UpsertPeer(Peer{
+		PublicKey:  serverKey.Public(),
+		Endpoint:   net.JoinHostPort("127.0.0.1", fmt.Sprint(serverPort)),
+		AllowedIPs: []netip.Prefix{netip.PrefixFrom(serverIP, 128)},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	ln, err := client.Net().ListenTCP(netip.AddrPortFrom(clientIP, 4700))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			c.Close()
+		}
+	}()
+	// The client calls first, so that the server learns where it is.
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	// The server's refusal shows that the two have shaken hands.
+	if _, err := client.Net().DialContextTCP(ctx, netip.AddrPortFrom(serverIP, 1)); err == nil || !strings.Contains(err.Error(), "connection was refused") {
+		t.Fatalf("the client called the server's port 1, where nothing listens: %v; want the connection refused", err)
+	}
+
+	clientPeer.AllowedIPs = append(clientPeer.AllowedIPs, netip.MustParsePrefix("fd65:7865:0:1::2/128"))
+	if err := server.UpsertPeer(clientPeer); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel = context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	c, err := server.Net().DialContextTCP(ctx, netip.AddrPortFrom(clientIP, 4700))
+	if err != nil {
+		t.Fatalf("after the update the server cannot call the client: %v", err)
+	}
+	c.Close()
 }
