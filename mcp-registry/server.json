@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.exe/mcp",
+  "title": "exe.dev",
+  "description": "Create and manage persistent Linux VMs with instant HTTPS URLs, SSH, and integrations.",
+  "version": "1.0.0",
+  "websiteUrl": "https://exe.dev/docs/mcp",
+  "icons": [
+    {
+      "src": "https://exe.dev/exy.png",
+      "mimeType": "image/png"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://exe.dev/mcp"
+    }
+  ]
+}
